@@ -91,7 +91,7 @@ h1{font-size:clamp(40px,5.6vw,74px);line-height:1.04}
 .film{background:var(--pine);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(32px,6vw,90px);align-items:center}.film>div:first-child{justify-self:end;width:min(100%,27rem)}
 .reel{margin-right:clamp(0px,11vw,190px)}.reel figure{margin:0}.reel figure>div{position:relative}.film video{display:block;height:clamp(380px,66vh,600px);aspect-ratio:9/16;background:var(--bark);object-fit:cover}
 .film button{position:absolute;inset:0;width:100%;border:0;padding:0;background:none;cursor:pointer;display:grid;place-items:end center;padding-bottom:36px}.film button svg{width:84px;height:84px;filter:drop-shadow(0 3px 10px #161a1a66)}.film button:hover circle{fill:#285956}.film button[hidden]{display:none}
-.film small{display:block;margin-top:18px;font-size:16px}
+.film figcaption{width:0;min-width:100%;margin-top:8px;font-size:12.5px;line-height:1.4;opacity:.85}
 .sleep{background:var(--pine)}
 .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2.4vw,32px);margin-top:40px}
 .three h3{margin-top:16px}.three p{margin-top:4px}.three img{aspect-ratio:4/5}
@@ -209,8 +209,8 @@ header{margin-bottom:-64px}.hero{height:clamp(480px,calc(100svh - 82px),900px)}
  <p>Karol, gospodarz</p></div></section>
 <div class="board"></div>
 
-<section class="film" id="film"><div><h2>Wieczór w domu</h2><p>Kominek w salonie, grill na tarasie i zachód słońca z pomostu. Wszystko w 15 sekund, najlepiej z dźwiękiem.</p><small>Film wygenerowany przez AI na podstawie zdjęć domu.</small></div>
- <div class="reel"><figure><div><video src="film/wieczor.mp4?v=e8bb34" poster="img/film-wieczor.jpg?v=b46fb9" preload="none" playsinline controls aria-label="Film: wieczór w domu, przy kominku, na tarasie i na pomoście"></video><button type="button" aria-label="Odtwórz film: wieczór w domu" hidden><svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="42" fill="#35736f"/><path d="M34 26v32l26-16z" fill="#fff"/></svg></button></div></figure></div></section>
+<section class="film" id="film"><div><h2>Wieczór w domu</h2><p>Kominek w salonie, grill na tarasie i zachód słońca z pomostu. Wszystko w 15 sekund, najlepiej z dźwiękiem.</p></div>
+ <div class="reel"><figure><div><video src="film/wieczor.mp4?v=e8bb34" poster="img/film-wieczor.jpg?v=b46fb9" preload="none" playsinline controls aria-label="Film: wieczór w domu, przy kominku, na tarasie i na pomoście"></video><button type="button" aria-label="Odtwórz film: wieczór w domu" hidden><svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="42" fill="#35736f"/><path d="M34 26v32l26-16z" fill="#fff"/></svg></button></div><figcaption>Film wygenerowany przez AI ze zdjęć domu</figcaption></figure></div></section>
 
 <section class="tiles">
  <a href="#dom"><img loading="lazy" src="img/kuchnia.jpg?v=851088" alt=""><span>Dom <br>i kuchnia<small>Wejdź do środka</small></span></a>
