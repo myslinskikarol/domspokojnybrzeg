@@ -89,6 +89,10 @@ h1{font-size:clamp(40px,5.6vw,74px);line-height:1.04}
 .four{display:grid;grid-template-columns:1fr 1fr;gap:clamp(30px,3.4vw,48px);align-content:center}.four p{margin-top:10px}
 .warn{grid-column:1/-1;max-width:none;margin:0;padding-top:24px;border-top:1px solid #7a5636}
 
+.film{background:var(--pine);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(32px,7vw,110px);align-items:center;justify-items:center}.film>div:first-child{justify-self:end;width:min(100%,30rem)}
+.film>div+div{position:relative;justify-self:start;margin-right:clamp(0px,9vw,150px)}.film video{display:block;height:clamp(460px,76vh,680px);aspect-ratio:9/16;background:var(--bark);object-fit:cover}
+.film button{position:absolute;inset:0;width:100%;border:0;padding:0;background:none;cursor:pointer;display:grid;place-items:end center;padding-bottom:36px}.film button svg{width:84px;height:84px;filter:drop-shadow(0 3px 10px #2a180e66)}.film button:hover circle{fill:#8a3d1f}.film button[hidden]{display:none}
+.film small{display:block;margin-top:18px;font-size:16px}
 .sleep{background:var(--pine)}
 .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2.4vw,32px);margin-top:40px}
 .three h3{margin-top:16px}.three p{margin-top:4px}.three img{aspect-ratio:4/5}
@@ -138,7 +142,8 @@ footer h3{font-size:23px}footer a{display:table;padding:7px 0}footer .name{displ
  .hero{height:clamp(340px,calc(100svh - 184px),640px)}.hero>img{object-position:62% 50%}
  .facts{padding:14px 12px}.facts ul{flex-wrap:nowrap;justify-content:space-between;max-width:460px;margin:auto;gap:8px;font-size:clamp(15px,4.4vw,20px);white-space:nowrap}
  .hello{padding:0;min-height:0;display:block}.hello>img{position:static;height:auto;aspect-ratio:3/2}.hello div{background:none;padding:28px var(--g) 36px}.hello svg{display:none}
- .split,.faq,.how,.said,.four,.places,footer,.tix,.two{grid-template-columns:minmax(0,1fr)}
+ .film>div:first-child,.film>div+div{justify-self:center;margin:0;width:100%}.film video{width:100%;height:auto}.film>div+div{max-width:300px}
+ .film,.split,.faq,.how,.said,.four,.places,footer,.tix,.two{grid-template-columns:minmax(0,1fr)}
  .tiles{grid-template-columns:1fr 1fr;gap:6px;background:var(--bark)}.tiles a{height:46vw;max-height:300px}.tiles span{min-width:0;padding:9px 14px 10px;font-size:19px}.tiles br,.tiles small{display:none}
  .fire>svg{width:100%;height:min(76vw,460px)}.fire>div{padding-bottom:calc(min(76vw,460px) + 22px);min-height:0;grid-template-columns:minmax(0,1fr)}.side{display:none}
  .split{gap:28px}.tall{aspect-ratio:1}.arrows{display:none}.head{margin-top:36px}.rail{margin-top:18px}
@@ -174,6 +179,9 @@ footer h3{font-size:23px}footer a{display:table;padding:7px 0}footer .name{displ
  <p>Tak ma tu być. Dom stoi na ogrodzonej działce, za bramą zaczyna się las, a zejście do wody i pomost są tuż obok. Cały dom jest tylko dla Was. Nie ma mnie na miejscu, ale na wiadomości odpowiadam zwykle w ciągu godziny.</p>
  <p>Karol, gospodarz</p></div></section>
 <div class="board"></div>
+
+<section class="film" id="film"><div><h2>Krótki spacer po domu</h2><p>Salon, kuchnia, taras z grillem i pomost. Włącz dźwięk i przejdź się z nami nad jezioro.</p><small>Film wygenerowany przez AI na podstawie zdjęć domu.</small></div>
+ <div><video src="film/spacer.mp4" poster="img/film.jpg" preload="none" playsinline controls aria-label="Film: spacer po domu i na pomost"></video><button type="button" aria-label="Odtwórz film" hidden><svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="42" fill="#a9502c"/><path d="M34 26v32l26-16z" fill="#fff"/></svg></button></div></section>
 
 <section class="tiles">
  <a href="#dom"><img loading="lazy" src="img/kuchnia.jpg" alt=""><span>Dom <br>i kuchnia<small>Wejdź do środka</small></span></a>
@@ -273,6 +281,7 @@ document.getElementById('prev').onclick=()=>go(-1);
 document.getElementById('next').onclick=()=>go(1);
 rail.onkeydown=e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d){e.preventDefault();go(d)}};
 menu.onclick=e=>{if(e.target.closest('a'))menu.open=false};
+const film=document.querySelector('.film video');if(film){const g=film.nextElementSibling;film.controls=false;g.hidden=false;g.onclick=()=>{g.hidden=true;film.controls=true;film.play();film.focus()};film.onended=()=>{film.controls=false;g.hidden=false;film.load()}}
 const tel=matchMedia('(max-width:820px)'),grupy=[...document.querySelectorAll('.places details')],uloz=()=>grupy.forEach((g,i)=>{g.open=!tel.matches||i==0;g.firstElementChild.tabIndex=tel.matches?0:-1});
 uloz();tel.onchange=uloz;
 }</script>
