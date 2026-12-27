@@ -1,0 +1,60 @@
+# Co godzinę odczytuje kalendarz Airbnb i zapisuje same zajęte daty (bez danych gości) na gałęzi „terminy”.
+# Link do kalendarza jest w sekrecie repozytorium AIRBNB_ICAL; bez niego nic nie robi.
+name: Kalendarz terminów
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: kalendarz
+jobs:
+  terminy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      ICAL: ${{ secrets.AIRBNB_ICAL }}
+    steps:
+      - name: Odczytaj terminy
+        id: czytaj
+        run: |
+          if [ -z "$ICAL" ]; then echo "Brak sekretu AIRBNB_ICAL, pomijam."; exit 0; fi
+          mkdir wynik
+          python3 - <<'PY'
+          import datetime as d, json, os, re, urllib.request
+          q = urllib.request.Request(os.environ['ICAL'].strip(), headers={'User-Agent': 'Mozilla/5.0'})
+          t = urllib.request.urlopen(q, timeout=60).read().decode('utf-8')
+          t = re.sub(r'\r?\n[ \t]', '', t)
+          assert 'BEGIN:VCALENDAR' in t and 'END:VCALENDAR' in t, 'to nie jest pelny kalendarz'
+          day = lambda s: d.date(int(s[:4]), int(s[4:6]), int(s[6:8]))
+          dzis = d.date.today()
+          z = []
+          for e in re.findall(r'BEGIN:VEVENT(.*?)END:VEVENT', t, re.S):
+              a = day(re.search(r'DTSTART[^:\n]*:(\d{8})', e)[1])
+              b = day(re.search(r'DTEND[^:\n]*:(\d{8})', e)[1])
+              if b > dzis: z.append([a, b])
+          z.sort()
+          o = []
+          for a, b in z:
+              if o and a <= o[-1][1]: o[-1][1] = max(o[-1][1], b)
+              else: o.append([a, b])
+          koniec = dzis + d.timedelta(days=365)
+          # ostatnia blokada siegajaca roku naprzod to okno rezerwacji Airbnb, a nie pobyt
+          if o and o[-1][1] >= dzis + d.timedelta(days=330) and (o[-1][1] - o[-1][0]).days > 30: koniec = o.pop()[0]
+          w = {'stan': d.datetime.now(d.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'), 'zajete': [[str(a), str(b)] for a, b in o], 'do': str(koniec)}
+          json.dump(w, open('wynik/terminy.json', 'w'))
+          print(len(o), 'zajetych okresow, kalendarz otwarty do', koniec)
+          PY
+          echo "jest=tak" >> "$GITHUB_OUTPUT"
+      - name: Zapisz na gałęzi terminy
+        if: steps.czytaj.outputs.jest == 'tak'
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          cd wynik
+          git init -q -b terminy
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add terminy.json
+          git commit -q -m 'Aktualne terminy'
+          git push -q -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" terminy
