@@ -399,4 +399,5 @@ Promise.all([zr('terminy.json'),zr('https://raw.githubusercontent.com/myslinskik
  const st=new Date(T.stan),stare=Date.now()-st>2592e5;K.querySelector('.stan').textContent=`Według kalendarza Airbnb, stan z ${st.toLocaleDateString('pl-PL',{day:'numeric',month:'long',year:'numeric'})}, godz. ${st.toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'})}.`+(stare?' Od tego czasu mogły dojść rezerwacje, dlatego termin potwierdzimy w odpowiedzi.':' Termin potwierdzimy w odpowiedzi.');
  K.hidden=false;rys();let o=ile();addEventListener('resize',()=>{if(o!=ile()){o=ile();rys()}})})}
 </script>
+<script src="przycisk-rezerwacji.js?v=c29c8d"></script>
 </body></html>
