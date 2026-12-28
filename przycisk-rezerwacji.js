@@ -1,8 +1,8 @@
 /* Dom Spokojny Brzeg: wyrazny nastepny krok pod kalendarzem wolnych terminow.
    Dolaczyc w index.html tuz przed </body>:  <script src="przycisk-rezerwacji.js"></script>
-   Przycisk otwiera oferte na Airbnb z datami wybranymi w kalendarzu. */
+   Przycisk otwiera oferte w AlohaCamp. */
 (function () {
-  var AIRBNB = 'https://www.airbnb.pl/rooms/994815088757480267';
+  var OFERTA = 'https://r.alohacamp.com/vnuu';
   var kal = document.getElementById('kalendarz');
   var wyb = kal && kal.querySelector('.wyb');
   if (!wyb) return;
@@ -29,23 +29,17 @@
   wyb.parentNode.insertAdjacentElement('afterend', box);
 
   a.target = '_blank'; a.rel = 'noopener';
-  a.textContent = 'Zarezerwuj na Airbnb';
-  o.textContent = 'Wasze daty przejdą razem z Wami. Cenę i płatność zobaczycie na Airbnb.';
+  a.textContent = 'Zarezerwuj w AlohaCamp';
+  o.textContent = 'AlohaCamp zaproponuje darmowe konto. Potem wpiszcie tam te same daty.';
 
-  function adres() {
-    var d = document.querySelectorAll('#termin input[type=date]');
-    var od = d[0] && d[0].value, dok = d[1] && d[1].value;
-    return od && dok ? AIRBNB + '?check_in=' + od + '&check_out=' + dok : AIRBNB;
-  }
   function odswiez() {
     var link = wyb.querySelector('a');
     box.hidden = !link;
     if (!link) return;
     var t = wyb.textContent.replace(link.textContent, '').trim().replace(/\.$/, '');
     if (b.textContent !== t) b.textContent = t;
-    setTimeout(function () { a.href = adres(); }, 0);
   }
-  a.addEventListener('click', function () { a.href = adres(); });
+  a.href = OFERTA;
   new MutationObserver(odswiez).observe(wyb, { childList: true, subtree: true, characterData: true });
   odswiez();
 })();
