@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="pl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-title" content="Domek"><meta name="theme-color" content="#35736f">
+<title>Domek – rezerwacje</title>
+<link rel="icon" href="../logo.svg"><link rel="apple-touch-icon" href="ikona.png">
+<style>
+@font-face{font-family:Nunito;font-weight:200 1000;font-display:swap;src:url(../font/nunito-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+2013-2014,U+2018-201E,U+2026,U+20AC}
+@font-face{font-family:Nunito;font-weight:200 1000;font-display:swap;src:url(../font/nunito-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+1E00-1E9F}
+:root{color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:#f3f7f6;color:#212525;font:500 19px/1.45 Nunito,"Segoe UI",sans-serif}
+main{max-width:620px;margin:0 auto;padding:24px 18px 60px}
+h1{font-size:30px;line-height:1.15;margin:0 0 4px}
+h2{font-size:22px;margin:36px 0 12px}
+.szary{color:#556361;font-size:17px;margin:0}
+.k{background:#fff;border-radius:18px;padding:20px;margin:14px 0}
+.k.nast{background:#2b625e;color:#fff}
+.ile{font-weight:800;font-size:18px;margin:0 0 12px}
+.daty{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.daty small{display:block;font-size:16px}
+.daty b{display:block;font-size:25px;line-height:1.2;font-weight:800}
+.fakty{margin:16px 0 0;padding:14px 0 0;border-top:1px solid #d9e3e1;list-style:none}
+.nast .fakty{border-color:#ffffff55}
+.fakty li{margin:3px 0}
+.uw{margin:14px 0 0;padding:12px 14px;border-radius:12px;background:#fff1cf;color:#3d2e00}
+.przerwa{margin:0;padding:2px 20px;color:#35544f;font-size:17px}
+fieldset{border:0;margin:16px 0 0;padding:14px 0 0;border-top:1px solid #ffffff55}
+legend{float:left;width:100%;font-weight:800;margin-bottom:6px}
+label{clear:both;display:flex;align-items:center;gap:14px;min-height:48px;cursor:pointer}
+input{width:26px;height:26px;flex:none;accent-color:#9fd3cd}
+:focus-visible{outline:3px solid #e0a100;outline-offset:3px;border-radius:6px}
+</style></head><body><main>
+<h1>Rezerwacje domku</h1><p class="szary" id="stan" role="status">Wczytuję…</p>
+<div id="tresc"></div>
+</main><script>
+const $=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const stan=document.getElementById('stan'),tresc=document.getElementById('tresc');
+const URL_D='https://raw.githubusercontent.com/myslinskikarol/domspokojnybrzeg/tata/dane.json';
+const mem={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const d=s=>new Date(s+'T12:00:00');
+const fd=(s,o)=>new Intl.DateTimeFormat('pl-PL',o).format(d(s));
+const dni=(a,b)=>Math.round((d(b)-d(a))/864e5);
+const dzis=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Warsaw'}).format(new Date());
+const odm=(n,a,b,c)=>n+' '+(n===1?a:(n%10>1&&n%10<5&&(n%100<12||n%100>14)?b:c));
+const b64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+function data(et,s,g){const x=$('div');x.append($('small','',et),$('b','',s?fd(s,{day:'numeric',month:'long'}):'do ustalenia'),$('small','',s?fd(s,{weekday:'long'})+(g?', '+g:''):''));return x}
+function karta(r,t,nast){
+ const k=$('section','k'+(nast?' nast':''));
+ const trwa=r.od<=t,n=dni(t,r.od);
+ k.append($('p','ile',r.od===t?'Goście przyjeżdżają dzisiaj':trwa?(r.do===t?'Goście wyjeżdżają dzisiaj':'Goście są w domku'):n===1?'Przyjazd jutro':'Przyjazd za '+odm(n,'dzień','dni','dni')));
+ const g=$('div','daty');g.append(data('Przyjazd',r.od,r.godz_od?'od '+r.godz_od:''),data('Wyjazd',r.do,r.godz_do?'do '+r.godz_do:''));k.append(g);
+ const u=$('ul','fakty');
+ if(r.do)u.append($('li','',odm(dni(r.od,r.do),'noc','noce','nocy')));
+ u.append($('li','',r.osoby?'Goście: '+r.osoby:'Liczba gości: jeszcze nieznana'));
+ if(r.psy)u.append($('li','','Zwierzęta: '+r.psy));
+ u.append($('li','',(r.imie?'Rezerwuje: '+r.imie+' · ':'')+r.portal));k.append(u);
+ if(r.uwaga)k.append($('p','uw',r.uwaga));
+ if(nast&&(!trwa||r.od===t)){
+  const f=$('fieldset');f.append($('legend','','Do przygotowania'));
+  ['Dom posprzątany','Pościel i ręczniki'+(r.osoby?' ('+r.osoby+')':''),'Papier, mydło, worki na śmieci','Drewno do kominka','Ogrzewanie i ciepła woda','Klucze w skrzynce'].forEach((x,i)=>{
+   const l=$('label'),c=$('input');c.type='checkbox';const key='z:'+r.id+':'+i;c.checked=mem.get(key)==='1';c.onchange=()=>mem.set(key,c.checked?'1':'0');l.append(c,$('span','',x));f.append(l)});
+  k.append(f)}
+ return k}
+function pokaz(D){
+ const t=dzis(),R=D.rezerwacje.filter(r=>(r.do||r.od)>=t).sort((a,b)=>a.od<b.od?-1:1);
+ const s=new Date(D.stan),h=(Date.now()-s)/36e5;
+ stan.textContent='Sprawdzone: '+new Intl.DateTimeFormat('pl-PL',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Warsaw'}).format(s);
+ tresc.replaceChildren();
+ if(h>26)tresc.append($('p','uw','Ta lista nie była odświeżana od ponad doby. Zapytaj Karola, czy nic się nie zmieniło.'));
+ if(!R.length){tresc.append($('p','k','Na razie nie ma żadnych przyszłych rezerwacji.'));return}
+ R.forEach((r,i)=>{
+  if(i===1)tresc.append($('h2','','Kolejne rezerwacje'));
+  if(i){const p=R[i-1];if(p.do){const n=dni(p.do,r.od);tresc.append($('p','przerwa',n<=0?'Zmiana gości tego samego dnia: sprzątanie między '+(p.godz_do||'wyjazdem')+' a '+(r.godz_od||'przyjazdem'):'Dom wolny przez '+odm(n,'dzień','dni','dni')+', od '+fd(p.do,{day:'numeric',month:'long'})))}}
+  tresc.append(karta(r,t,i===0))})}
+async function start(){
+ const h=location.hash.slice(1);if(h)mem.set('klucz',h);const kl=h||mem.get('klucz');
+ if(!kl){stan.textContent='';tresc.replaceChildren($('p','k','Otwórz tę stronę z pełnego linku, który dostałeś od Karola.'));return}
+ try{
+  const o=await(await fetch(URL_D+'?t='+Math.floor(Date.now()/6e4),{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r})).json();
+  const k=await crypto.subtle.importKey('raw',b64(kl),'AES-GCM',false,['decrypt']);
+  const D=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(o.iv)},k,b64(o.ct))));
+  pokaz(D);
+ }catch(e){if(!tresc.childElementCount){stan.textContent='';tresc.replaceChildren($('p','k','Nie udało się wczytać rezerwacji. Sprawdź internet i otwórz stronę jeszcze raz. Jeśli to nie pomoże, zadzwoń do Karola.'))}else stan.textContent+=' (nie udało się odświeżyć)'}}
+addEventListener('hashchange',start);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)start()});
+start();
+</script></body></html>
