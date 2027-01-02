@@ -1,0 +1,19 @@
+# Wysyła SMS-y z zaszyfrowanego pliku sms.json przez OVH. Bez tego pliku nic nie robi.
+# Sekrety: PANEL_KLUCZ (klucz panelu), OVH_SMS (konto:użytkownik:hasło:nadawca). Log nie pokazuje treści ani numeru.
+name: SMS
+on:
+  push:
+    branches: [tata]
+permissions:
+  contents: read
+concurrency: sms
+jobs:
+  sms:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: node wyslij.mjs
+        env:
+          PANEL_KLUCZ: ${{ secrets.PANEL_KLUCZ }}
+          OVH_SMS: ${{ secrets.OVH_SMS }}
